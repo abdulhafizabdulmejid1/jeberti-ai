@@ -49,51 +49,48 @@ INITIAL_FACTS: List[Dict] = [
         "fact_id": "FACT-003",
         "subject": "Trip Timing & Exact Date",
         "info": (
-            "ጉዞው ከሚኒስትሪ (8ኛ ክፍል ብሔራዊ ፈተና) በኋላ (ከሚኒስትሪ ቡሀላ) እንዲሆን ብዙሃን ድምጽ ሰጥተዋል፣ "
-            "ቀኑም ቅዳሜ ቢሆን የሚል ሀሳብ ተደግፏል። ነገር ግን ትክክለኛው የመነሻ ቀን፣ የመመለሻ ቀን እና "
-            "የጉዞ መርሃ ግብር እስካሁን በይፋ አልተረጋገጠም።"
+            "ጉዞው ከሚኒስትሪ (8ኛ ክፍል ብሔራዊ ፈተና) ቀን ከ1–2 ቀን በኋላ እንዲሆን ተወስኗል "
+            "(~5–6 ወር አካባቢ፤ ትክክለኛው የመነሻ ቀን የፈተናው መርሃ ግብር ሲወጣ ይረጋገጣል)።"
         ),
-        "source_type": "group_discussion",
-        "source_ref": "telegram_msg#469-#475,#500,#512,#517,#519",
-        "source_date": "2026-10-29",
-        "provider": "Group Discussion",
-        "approval_status": "needs_confirmation",
-        "status": "UNCONFIRMED",
-        "priority": 2,
-        "tags": "date schedule ministry saturday ቀን መቼ when ሚኒስትሪ ቅዳሜ",
+        "source_type": "owner_instruction",
+        "source_ref": "project_owner_confirmation_2026-12-31 + telegram_msg#469-#475",
+        "source_date": "2026-12-31",
+        "provider": "Project Owner",
+        "approval_status": "approved",
+        "status": "CONFIRMED",
+        "priority": 1,
+        "tags": "date schedule ministry saturday ቀን መቼ when ሚኒስትሪ ቅዳሜ 1-2",
     },
     {
         "fact_id": "FACT-004",
         "subject": "Transport, Food & Activities",
         "info": (
-            "ቀደም ባለው ውይይት መሠረት፡ መጓጓዣ በመደበኛ የሕዝብ ትራንስፖርት በጋራ ወጪ (ግምት 600–700 ብር ለአንድ መንገድ፣ "
-            "1,200–1,400 ብር ደርሶ መልስ ተወያይቶበታል)፤ ምግብና መጠጥ ውሃ ተማሪዎች እራሳቸው እንዲያዘጋጁ ተወስኗል/ተወያይቷል። "
-            "እንቅስቃሴዎች ግጥም፣ የቡድን ጨዋታና ፎቶግራፍ ሊያካትቱ ይችላሉ። የትራንስፖርት ዋጋና ትክክለኛ መርሃ ግብር እንደ ጊዜው ሊቀየር ይችላል።"
+            "የተረጋገጠ የሀዋሳ ጉዞ እቅድ (በፕሮጀክቱ ባለቤት 2026-12-31)፦ ባስ/ሚኒባስ + ሀዋሳ ሐይቅ + ምሳ + ፎቶ + መዋኘት "
+            "(ሹፌሩና መኪናው ገና አልተያዙም፤ የመጓጓዣ ኃላፊ: አብዱሰላም ኑረዲን)።"
         ),
-        "source_type": "group_discussion",
-        "source_ref": "master_spec + telegram_msg#484,#626,#630,#632",
-        "source_date": "2026-10-29",
-        "provider": "Group Discussion",
-        "approval_status": "historical",
-        "status": "HISTORICAL",
-        "priority": 3,
-        "tags": "transport bus car food water activities ትራንስፖርት መኪና ምግብ ውሃ ግጥም ፎቶ",
+        "source_type": "owner_instruction",
+        "source_ref": "project_owner_confirmation_2026-12-31",
+        "source_date": "2026-12-31",
+        "provider": "Project Owner",
+        "approval_status": "approved",
+        "status": "CONFIRMED",
+        "priority": 1,
+        "tags": "transport bus minibus car food lunch lake swimming photo activities ትራንስፖርት ባስ ሚኒባስ መኪና ሹፌር ምሳ ሐይቅ መዋኘት ፎቶ",
     },
     {
         "fact_id": "FACT-005",
         "subject": "T-shirt Project",
         "info": (
-            "ለስንብት ፕሮጀክቱ ቲሸርት ዲዛይንና ህትመት ታቅዷል። ቀደም ብሎ የነበረው ግምታዊ ዋጋ 700 ብር በአንድ ቲሸርት ሲሆን "
-            "የታሰቡ ቀለሞች ሰማያዊ፣ ቡናማ እና ጥቁር ናቸው። የመጨረሻው ዋጋ፣ ቀለም፣ ብዛት እና የህትመት ቀን እስካሁን አልተረጋገጡም። "
-            "የቲሸርት ዲዛይን ሞካፕ በግሩፑ ውስጥ ተጋርቷል።"
+            "በፕሮጀክቱ ባለቤት የተረጋገጠ (2026-12-31)፦ የቲሸርት ዋጋ 700 ETB ነው፤ ቀለሙ በግሩፑ በተላከው "
+            "የዲዛይን ምስል መሠረት ነው። የቲሸርት አስተባባሪ: አብዱልሀፊዝ አብዱልመጂድ።"
         ),
-        "source_type": "group_discussion",
-        "source_ref": "master_spec + telegram_msg#56,#57,#512,#584,#607,#610",
-        "source_date": "2026-10-29",
-        "provider": "Group Discussion",
-        "approval_status": "needs_confirmation",
-        "status": "UNCONFIRMED",
-        "priority": 3,
+        "source_type": "owner_instruction",
+        "source_ref": "project_owner_confirmation_2026-12-31",
+        "source_date": "2026-12-31",
+        "provider": "Project Owner",
+        "approval_status": "approved",
+        "status": "CONFIRMED",
+        "priority": 1,
         "tags": "tshirt shirt color price ቲሸርት ቀለም ዋጋ 700 ዲዛይን",
     },
     {
@@ -101,7 +98,7 @@ INITIAL_FACTS: List[Dict] = [
         "subject": "Target Contribution & Payment Schedule",
         "info": (
             "በፕሮጀክቱ ባለቤት የተረጋገጠው የመዋጮ ደንብ፡ የአንድ ተማሪ ጠቅላላ ግብ 3,500 ETB ነው። "
-            "መደበኛው ሳምንታዊ መዋጮ 100 ETB ብቻ ነው። "
+            "መደበኛው ሳምንታዊ መዋጮ 100 ETB ብቻ ነው (በሳምንቱ ውስጥ በማንኛውም ቀን መክፈል ይቻላል)። "
             "ቀደም ብሎ የነበረው የ+30 ETB የዘገየ ክፍያ ቅጣት ተነስቷል (ምንም ቅጣት የለም)።"
         ),
         "source_type": "owner_instruction",
