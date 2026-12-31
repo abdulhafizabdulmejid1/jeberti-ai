@@ -102,9 +102,14 @@ async def run() -> None:
             db.set_state("sheets_last_error", "")
             db.set_state("sheets_discrepancies", " | ".join(discrepancies))
 
-            # 2b. Cross-check ID<->name conflicts between tabs & send deduplicated DM alert to admin!
+            # 2b. Cross-check ID<->name conflicts:
+            #     - ALWAYS DM admin immediately for conflicts on authoritative 'ዋና ማጠቃለያ'.
+            #     - Secondary legacy tabs ('የተማሪዎች መዝገብ' / 'የክፍያ መዝገብ') are still logged &
+            #       quarantined in security.py, but do NOT spam admin DMs unless explicitly enabled
+            #       via runtime_state key `sheet_secondary_alerts=true`.
             import hashlib as _hashlib
-            conflict_items = list(discrepancies)
+            primary_conflicts: list[str] = []
+            secondary_conflicts: list[str] = list(discrepancies)
             try:
                 from bot_core.sheets.security import _student_name_matches
                 with db._lock:
@@ -117,20 +122,23 @@ async def run() -> None:
                     sid = str(st.get("student_id", "")).strip().upper()
                     rrow = roster_by_sheet.get(sid)
                     if rrow and not _student_name_matches(rrow, st.get("full_name", "")):
-                        conflict_items.append(
+                        primary_conflicts.append(
                             f"ዋና ማጠቃለያ ግጭት: መለያ {sid} ({st.get('full_name', '')}) ከመዝገቡ ({rrow['confirmed_amharic_name'] or rrow['official_full_name']}) ጋር አይመሳሰልም"
                         )
                 for p in payments:
                     sid = str(p.get("student_id", "")).strip().upper()
                     rrow = roster_by_sheet.get(sid)
                     if rrow and not _student_name_matches(rrow, p.get("student_name", "")):
-                        conflict_items.append(
+                        secondary_conflicts.append(
                             f"የክፍያ መዝገብ ግጭት: መለያ {sid} ({p.get('student_name', '')}) ከመዝገቡ ({rrow['confirmed_amharic_name'] or rrow['official_full_name']}) ጋር አይመሳሰልም"
                         )
             except Exception as exc_chk:
                 logger.debug("Conflict cross-check skipped: %s", exc_chk)
 
-            conflict_items = list(dict.fromkeys(conflict_items))
+            include_secondary = db.get_bool_state("sheet_secondary_alerts", default=False)
+            conflict_items = list(dict.fromkeys(primary_conflicts + (secondary_conflicts if include_secondary else [])))
+            if secondary_conflicts and not include_secondary:
+                logger.debug("Secondary Sheet tab discrepancies logged (%d items); DM muted.", len(secondary_conflicts))
             if conflict_items:
                 c_hash = _hashlib.sha256("||".join(sorted(conflict_items)).encode("utf-8")).hexdigest()[:16]
                 prev_hash = db.get_state("sheets_last_conflict_hash", "")
