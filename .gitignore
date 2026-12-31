@@ -1,0 +1,39 @@
+# Secrets & credentials
+.env
+*.env
+!*.env.example
+credentials*.json
+service-account*.json
+*.pem
+*.key
+
+# Database & runtime data
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/backups/*.db
+data/imports/*
+data/knowledge/
+!data/imports/.gitkeep
+!data/backups/.gitkeep
+
+# Local offline DB-build/audit scripts (contain roster seed lists; not needed on SillyDev)
+scripts/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Raw exports & build archives
+telegram chat exporte's/
+*.zip
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
