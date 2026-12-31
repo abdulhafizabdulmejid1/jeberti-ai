@@ -101,17 +101,17 @@ INITIAL_FACTS: List[Dict] = [
         "subject": "Target Contribution & Payment Schedule",
         "info": (
             "በፕሮጀክቱ ባለቤት የተረጋገጠው የመዋጮ ደንብ፡ የአንድ ተማሪ ጠቅላላ ግብ 3,500 ETB ነው። "
-            "መደበኛው ሳምንታዊ መዋጮ ከሰኞ እስከ እሮብ ሲከፈል 100 ETB ነው። "
-            "ሀሙስ እና ከዚያ በኋላ የሚከፈል ክፍያ +30 ETB ቅጣት (ጠቅላላ 130 ETB) አለበት።"
+            "መደበኛው ሳምንታዊ መዋጮ 100 ETB ብቻ ነው። "
+            "ቀደም ብሎ የነበረው የ+30 ETB የዘገየ ክፍያ ቅጣት ተነስቷል (ምንም ቅጣት የለም)።"
         ),
         "source_type": "owner_instruction",
-        "source_ref": "project_owner_confirmation_2026-12-20",
-        "source_date": "2026-12-20",
+        "source_ref": "project_owner_confirmation_2026-12-31",
+        "source_date": "2026-12-31",
         "provider": "Project Owner",
         "approval_status": "approved",
         "status": "CONFIRMED",
         "priority": 1,
-        "tags": "contribution payment weekly 100 130 30 3500 monday wednesday thursday መዋጮ ክፍያ ሳምንታዊ ብር ቅጣት",
+        "tags": "contribution payment weekly 100 3500 no penalty removed መዋጮ ክፍያ ሳምንታዊ ብር ቅጣት ተነስቷል",
     },
     {
         "fact_id": "FACT-007",
@@ -132,19 +132,19 @@ INITIAL_FACTS: List[Dict] = [
     },
     {
         "fact_id": "FACT-008",
-        "subject": "Payment Deadline & Late Fee Rule (+30 ETB)",
+        "subject": "Payment Deadline & Late Fee Rule (30 ETB Penalty Removed)",
         "info": (
-            "በፕሮጀክቱ ባለቤት የተረጋገጠ ደንብ፡ ሳምንታዊው 100 ETB መዋጮ ከሰኞ እስከ እሮብ መከፈል አለበት። "
-            "ሀሙስ እና ከዚያ በኋላ ለሚከፍል ማንኛውም ተማሪ +30 ETB የዘገየ ክፍያ ቅጣት (ጠቅላላ 130 ETB) ይጨመራል።"
+            "በፕሮጀክቱ ባለቤት የተረጋገጠ አዲስ ደንብ (2026-12-31)፡ ቀደም ብሎ የነበረው የ30 ETB ሳምንታዊ የዘገየ ክፍያ ቅጣት "
+            "ሙሉ በሙሉ ተነስቷል። መደበኛው ሳምንታዊ መዋጮ 100 ETB ብቻ ነው (ምንም ተጨማሪ ቅጣት የለም)።"
         ),
         "source_type": "owner_instruction",
-        "source_ref": "project_owner_confirmation_2026-12-20 + telegram_msg#969",
-        "source_date": "2026-12-20",
+        "source_ref": "project_owner_confirmation_2026-12-31",
+        "source_date": "2026-12-31",
         "provider": "Project Owner",
         "approval_status": "approved",
         "status": "CONFIRMED",
         "priority": 1,
-        "tags": "deadline penalty late fee 30 130 260 monday wednesday thursday ቅጣት ሰኞ እሮብ ሀሙስ ገደብ",
+        "tags": "deadline penalty removed no late fee 100 monday wednesday thursday ቅጣት ተነስቷል የለም ገደብ",
     },
     {
         "fact_id": "FACT-009",

@@ -242,7 +242,7 @@ def get_student_payment_bundle_by_id(
         "id_name_conflict": id_name_conflict,
         "last_sync": db.get_state("sheets_last_sync", "") or "",
         "weekly_rate_etb": 100.0,
-        "late_penalty_etb": 30.0,
+        "late_penalty_etb": 0.0,
     }
 
 
@@ -301,7 +301,7 @@ def format_private_payment_bundle(bundle: Dict[str, Any], lang: str = "amharic")
             f"💰 Your Live Payment Status — {s['full_name']} ({bundle.get('sheet_student_id', '')})",
             f"• Total Paid: {paid:,.0f} ETB ({weeks} weeks paid)",
             f"• Remaining Balance: {rem:,.0f} ETB ({pct:.1f}% of 3,500 ETB)",
-            "• Weekly Rate: 100 ETB (Mon–Wed) | +30 ETB late fee (Thu+)",
+            "• Weekly Rate: 100 ETB (no late fee — 30 ETB penalty removed)",
             f"• Status: {status} | Method: {method}",
             f"• Verified ID-matched log entries: {len(hist)}",
         ]
@@ -318,7 +318,7 @@ def format_private_payment_bundle(bundle: Dict[str, Any], lang: str = "amharic")
         f"💰 የአንተ ቀጥታ የክፍያ መረጃ — {s['full_name']} ({bundle.get('sheet_student_id', '')})",
         f"• የተከፈለ ድምር: {paid:,.0f} ብር ({weeks} ሳምንታት)",
         f"• ቀሪ ሂሳብ: {rem:,.0f} ብር (ከ3,500 ብር {pct:.1f}%)",
-        "• ሳምንታዊ መዋጮ: 100 ብር (ሰኞ–እሮብ) | ሀሙስ+ ቅጣት +30 ብር",
+        "• ሳምንታዊ መዋጮ: 100 ብር (ቅጣት የለም — የ30 ብር ቅጣት ተነስቷል)",
         f"• ሁኔታ: {status} | መንገድ: {method}",
         f"• በመለያ የተረጋገጡ ዝርዝር ክፍያዎች: {len(hist)}",
     ]
