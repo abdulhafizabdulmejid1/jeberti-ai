@@ -184,18 +184,17 @@ INITIAL_FACTS: List[Dict] = [
         "fact_id": "FACT-011",
         "subject": "Withdrawal & Unexpected Financial Loss Policy",
         "info": (
-            "በኖቬምበር 4 2026 (msg#757) በተለጠፈው ማሳሰቢያ መሠረት፡ "
+            "በፕሮጀክቱ ባለቤት የተረጋገጠ (2026-12-31)፡ "
             "1) ከፕሮግራሙ የሚወጣ ተሳታፊ ቀደም ሲል ያዋጣው ገንዘብ ተመላሽ አይደረግለትም። "
             "2) ባልተጠበቀ አጋጣሚ የተሰበሰበው ገንዘብ ቢጠፋ አዘጋጆች ለማዳን ይጥራሉ፤ ሙሉ በሙሉ ካልተመለሰ "
-            "25% ብቻ ተመላሽ እንደሚደረግ ተገልጿል (የ25% ስሌት መሠረትና ሕጋዊ ትርጉም ግልጽ አይደለም — በአስተዳዳሪ ማረጋገጫ ያስፈልጋል)። "
-            "3) የማይስማማ ተሳታፊ መውጣት ወይም የገንዘብ ያዥነት ሚና ወስዶ መከታተል ይችላል።"
+            "25% ብቻ ተመላሽ ይደረጋል።"
         ),
-        "source_type": "admin_announcement",
-        "source_ref": "telegram_msg#757",
-        "source_date": "2026-11-04",
-        "provider": "Hamza (Admin)",
-        "approval_status": "needs_clarification",
-        "status": "DISPUTED",
+        "source_type": "owner_instruction",
+        "source_ref": "project_owner_confirmation_2026-12-31 + telegram_msg#757",
+        "source_date": "2026-12-31",
+        "provider": "Project Owner",
+        "approval_status": "approved",
+        "status": "CONFIRMED",
         "priority": 2,
         "tags": "withdrawal refund 25% loss policy rules ደንብ ህግ ተመላሽ መውጣት",
     },
@@ -203,17 +202,14 @@ INITIAL_FACTS: List[Dict] = [
         "fact_id": "FACT-012",
         "subject": "Organizers & Responsibilities",
         "info": (
-            "የፕሮጀክቱ ኃላፊነቶች፦ "
-            "• ገንዘብ ያዥ (Cash/Finance Officer): አብዱልሃፊዝ (አብዱልሀፊዝ አብዱልመጂድ — በፕሮጀክቱ ባለቤት ተረጋግጧል) "
-            "• የጉዞ አስተባባሪ: ምንተስኖት (ID: 8648942393 — ታሪካዊ) "
-            "• የምዝገባ ኃላፊ: አብዱልመጂድ (ID: 7840421836 — ታሪካዊ፤ በኖቬምበር 4 msg#774 አዲስ መዝጋቢ ተፈልጎ ነበር) "
-            "• የመጓጓዣ ኃላፊ: አብዱሰላም ኑረዲን (ID: 8820123744 — ታሪካዊ) "
-            "• የቲሸርት አስተባባሪ: አብዱልሃፊዝ እና አብዱሰላም (በውይይት ሃምዛም ተጠቅሷል) "
-            "• የፕሮጀክት ባለቤት: የTelegram numeric ID እስካሁን አልተሰጠም (ሲሰጥ በOWNER_USER_ID ይታከላል)።"
+            "የፕሮጀክቱ ኃላፊነቶች (በፕሮጀክቱ ባለቤት የተረጋገጠ 2026-12-31)፦ "
+            "• ገንዘብ ያዥ (Treasurer)፣ የምዝገባ ኃላፊ (Registration) እና የቲሸርት አስተባባሪ (T-shirt): አብዱልሀፊዝ አብዱልመጂድ "
+            "• የመጓጓዣ ኃላፊ (Transport): አብዱሰላም ኑረዲን "
+            "• የጉዞ አስተባባሪ (Trip Coordinator): ምንተስኖት።"
         ),
         "source_type": "owner_instruction",
-        "source_ref": "project_owner_confirmation_2026-12-20 + telegram_polls",
-        "source_date": "2026-12-20",
+        "source_ref": "project_owner_confirmation_2026-12-31",
+        "source_date": "2026-12-31",
         "provider": "Project Owner",
         "approval_status": "approved",
         "status": "CONFIRMED",
