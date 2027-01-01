@@ -559,7 +559,10 @@ class ConversationEngine:
             return self._simple_result(get_opt_in_roast(teasing_allowed=not self._is_teasing_paused(user_id)), Intent.JOKE, lang, "playful")
         if is_group and not self._is_teasing_paused(user_id) and any(
             p in low_clean
-            for p in ("ስደበን", "ስደበኝ", "አሪፍ ስድብ", "የልጅ ቡዳ", "ስድብ ስደብ", "ስድብ ንገረኝ", "እንዲህ አይነት ስድብ")
+            for p in (
+                "ስደበን", "ስደበኝ", "አሪፍ ስድብ", "የልጅ ቡዳ", "ስድብ ስደብ",
+                "ስድብ ንገረኝ", "እንዲህ አይነት ስድብ", "የእበት አዟሪ", "እበት አዟሪ", "የሆንክ ልጅ",
+            )
         ):
             banter_reply = self._pick_playful_banter_line()
             self.db.add_context(scope_key, "user", history_entry)
@@ -1523,15 +1526,44 @@ class ConversationEngine:
             "used_fallback": used_fallback,
         }
 
+    def _detect_student_tone(self, text: str) -> str:
+        """Return 'provocative', 'kind', or 'neutral' to scale group banter intensity."""
+        low = (text or "").lower()
+        if any(
+            k in low
+            for k in (
+                "ደደብ", "ጀዝባ", "አህያ", "ፋራ", "ዱቄቱ", "ከብቶ", "ቆዳ", "እበቶ",
+                "ጥናዣም", "ነጃሳ", "ከረፈፍ", "ቡዳ", "ስደበ", "ስድብ", "ሮስት",
+                "ዝም በል", "ውሻ", "አትችልም", "ምን አገባህ", "አፈሳ", "ለማኝ", "አዟሪ",
+                "የሆንክ ልጅ", "dedeb", "stupid", "idiot", "dumb", "shut up",
+                "loser", "noob", "trash", "clown", "roast",
+            )
+        ):
+            return "provocative"
+        if any(
+            k in low
+            for k in (
+                "እባክህ", "እባክሽ", "እባክዎ", "አመሰግናለሁ", "አመሰግናለው", "እናመሰግናለን",
+                "ጀዛከላህ", "ጀዛክ", "ባረከላህ", "ይቅርታ", "ሰላም", "እንዴት ነህ", "እንዴት ነሽ",
+                "ደህና ነህ", "ደህና ነሽ", "መልካም", "በጣም ጥሩ", "ጎበዝ", "አሪፍ ነህ",
+                "ወንድሜ", "እህቴ", "please", "thank you", "thanks", "thank u",
+                "sorry", "kindly", "salam", "selam", "hello", "good morning", "good night", "appreciate",
+            )
+        ):
+            return "kind"
+        return "neutral"
+
     def _teasing_policy_note(
         self, is_group: bool, user_id: int | None, is_religious: bool = False, text: str = ""
     ) -> str:
         """
-        Strict DM vs Group personality split:
+        Strict DM vs Group personality split + tone-matched intensity:
         - Religious chats: ALWAYS warm & respectful.
         - Private DM (`is_group=False`): NEVER joke, roast, or tease — calm, clear, helpful, respectful!
-        - Group (`is_group=True`): actively rotates the user's saved Ethiopian playful banter phrases
-          (unless teasing is paused, user is stressed/sad, or speaking formally!).
+        - Group (`is_group=True`):
+          * kind/polite student -> warm & minimal teasing (NO harsh `አንተ ... የሆንክ ልጅ` roast!)
+          * provocative/rude student -> full playful `አንተ ... የሆንክ ልጅ` comeback!
+          * neutral chat -> occasional light banter (1 in 3 turns).
         """
         if is_religious:
             return "\nRESPECTFUL_RELIGIOUS: Keep this warm, respectful, and genuinely helpful — ZERO roasting, mocking, or joking about prayer/zikr/religion!"
@@ -1541,11 +1573,25 @@ class ConversationEngine:
             return "\nIMPORTANT: This user asked you to stop teasing — be completely calm, warm, and polite with ZERO teasing."
         if text and (detect_mood(text) == "stressed" or _detect_register(text) == "FORMAL_PROFESSIONAL"):
             return "\nRESPECTFUL_TONE: Keep this warm, supportive, and clear — NO roasting or banter words in this reply."
-        return (
-            "\nPLAYFUL GROUP BANTER ALLOWED: Talk like a hilarious Ethiopian school buddy — "
-            + self._get_banter_words_hint()
-            + " Never invent fake gibberish words, never repeat the same phrase twice in a row, and NEVER insult real parents, religion, ethnicity, disability, or appearance!"
-        )
+        tone = self._detect_student_tone(text)
+        if tone == "kind":
+            return (
+                '\nKIND_STUDENT_TONE: The student is speaking kindly/politely. Keep your reply warm, respectful, and friendly '
+                'with LESS/MINIMAL teasing — NO harsh roast phrase like "አንተ ... የሆንክ ልጅ"!'
+            )
+        if tone == "provocative":
+            return (
+                "\nPROVOCATIVE_ROAST_MODE: The student is teasing/being rude! Talk like a hilarious Ethiopian school buddy — "
+                + self._get_banter_words_hint()
+                + " Never invent fake gibberish words, never repeat the same phrase twice in a row, and NEVER insult real parents, religion, ethnicity, disability, or appearance!"
+            )
+        if self._pick_rotating("neutral_banter_turn", ["off", "off", "on"]) == "on":
+            return (
+                "\nLIGHT GROUP BANTER: Keep it relaxed and witty — "
+                + self._get_banter_words_hint()
+                + " Use lightly only if it fits naturally!"
+            )
+        return "\nRELAXED GROUP CHAT: Be witty and friendly like a classmate, no forced insult phrase needed on this turn."
 
     def _nuro_complaint_note(
         self, is_group: bool, user_id: int | None, text: str, is_religious: bool = False
@@ -1626,10 +1672,10 @@ class ConversationEngine:
         """
         import random as _rand
         _core_user_set = {
-            "አንተ የልጅ ቡዳ", "የሚሊሻ ልጅ", "አንተ የአንጥፎ ለማኝ ልጅ", "አንጧይ ጡባይ ልጅ",
-            "የለቅሶ ቤት ጥሩምባ ነፊ ልጅ", "የቆሎ በወጥ በልቶ አዳሪ ልጅ", "የገንፎ በሻይ በልቶ አዳሪ ልጅ",
-            "ነጃሳ", "የዘንጋዳ ሻጭ ልጅ", "የጌሾ ወቃጭ ልጅ", "ከረፈፍ", "የቆዳ ቸርቻሪ ልጅ",
-            "የእበት አዟሪ ልጅ", "ያንተ አይነቱን ማሳፈስ ነበር አፈሳ ፊት",
+            "አንተ የልጅ ቡዳ", "አንተ ሚሊሻ የሆንክ ልጅ", "አንተ አንጥፎ ለማኝ የሆንክ ልጅ", "አንተ አንጧይ ጡባይ የሆንክ ልጅ",
+            "አንተ የለቅሶ ቤት ጥሩምባ ነፊ የሆንክ ልጅ", "አንተ ቆሎ በወጥ በልቶ አዳሪ የሆንክ ልጅ", "አንተ ገንፎ በሻይ በልቶ አዳሪ የሆንክ ልጅ",
+            "ነጃሳ", "አንተ ዘንጋዳ ሻጭ የሆንክ ልጅ", "አንተ ጌሾ ወቃጭ የሆንክ ልጅ", "ከረፈፍ", "አንተ ቆዳ ቸርቻሪ የሆንክ ልጅ",
+            "አንተ እበት አዟሪ የሆንክ ልጅ", "ያንተ አይነቱን ማሳፈስ ነበር አፈሳ ፊት",
             "ቆዳ", "በቀሉ", "አበበች", "እበቶ", "ከብቶ", "ጥናዣም", "ዱቄቱ", "ጀዝባ",
         }
         try:
