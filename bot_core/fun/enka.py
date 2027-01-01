@@ -91,12 +91,42 @@ def last_geez_char(text: str) -> str:
     return w[-1] if w else ""
 
 
+_ENKA_PHRASE_RE = re.compile(r"(?:እንካ|እናካ|ኢንካ|እካ|እንቅ|enka|inka)\s*ሰላም[ታትa-z]*", re.IGNORECASE)
+_BOT_LEADS_RE = re.compile(r"(ጠይቀኝ|ጠይቁኝ|ጀምር|ጀምሪ|አንተ\s*ጀምር|እንካ\s*በለኝ|ግጥም\s*ጨዋታ|ask\s*me|you\s*start)", re.IGNORECASE)
+_INVITE_WORDS = {
+    "እንጫወት", "እንጀምር", "ጀምር", "ጀምሪ", "እስኪ", "እስቲ", "ባክህ", "ባክሽ", "በለኝ", "ጠይቀኝ", "ጠይቁኝ",
+    "አንተ", "አንቺ", "ጨዋታ", "አሁን", "በል", "በይ", "ና", "ነይ", "እንጫወትበት", "አድርግ", "play", "start",
+    "lets", "let's", "game", "now", "enka", "inka", "selamta", "please", "ask", "me",
+}
+
+
+def _is_echo_word(setup_word: str, candidate_word: str) -> bool:
+    sw = last_geez_word(setup_word)
+    pw = last_geez_word(candidate_word)
+    if not sw or not pw:
+        return False
+    if pw == sw:
+        return True
+    s = "".join(fidel_key(c) for c in sw)
+    p = "".join(fidel_key(c) for c in pw)
+    if p == s:
+        return True
+    # Avoid stripping `ስ`/`ወ`/`አ` so real rhymes like `ስልክ` ↔ `ልክ` stay valid!
+    strip_pref = lambda w: w[1:] if len(w) >= 3 and w[0] in "በየለከእ" else w
+    sr, pr = strip_pref(s), strip_pref(p)
+    if len(sr) >= 2 and (pr == sr or p == f"በ{s}" or s == f"በ{p}"):
+        return True
+    if len(s) >= 2 and len(p) == len(s) and s[0] in {"አ", "እ"} and p[0] in {"አ", "እ"} and s[1:] == p[1:]:
+        return True
+    return False
+
+
 def check_rhyme(setup_word: str, punchline: str, require_all_lines: bool = True) -> Tuple[bool, str, str, str]:
     """
     Strictly verify exact `ቤት መምታት` rhyme!
     Returns (ok, setup_fidel, punch_fidel, reason).
     - Last Ge'ez character of setup_word MUST phonetically equal last Ge'ez character of punchline.
-    - Final word of punchline MUST NOT simply echo setup_word (lazy non-rhyme!).
+    - Final word of punchline MUST NOT echo setup_word (incl. `እበግ` vs `በግ` or `አኔ` vs `እኔ`).
     - When `require_all_lines=True`, every non-empty line containing Ge'ez letters in a multi-line
       couplet must end in the exact same phonetic Fidel!
     """
@@ -116,7 +146,7 @@ def check_rhyme(setup_word: str, punchline: str, require_all_lines: bool = True)
             l_ch = lw[-1] if lw else ""
             if fidel_key(l_ch) != s_key:
                 return False, s_ch, l_ch, "line_mismatch"
-            if lw == s_word or (len(s_word) >= 2 and lw == f"በ{s_word}"):
+            if _is_echo_word(s_word, lw):
                 return False, s_ch, l_ch, "echo_word"
 
     p_word = last_geez_word(raw_lines[-1])
@@ -125,10 +155,7 @@ def check_rhyme(setup_word: str, punchline: str, require_all_lines: bool = True)
     if p_key != s_key:
         return False, s_ch, p_ch, "mismatch"
 
-    # Reject lazy word-echo (e.g. 'በቢላል' -> '...ቢላል', OR 'አኔ' -> 'እኔ' vowel-swap echo!)
-    if p_word == s_word or (len(s_word) >= 2 and p_word == f"በ{s_word}"):
-        return False, s_ch, p_ch, "echo_word"
-    if len(s_word) >= 2 and len(p_word) == len(s_word) and fidel_key(s_word[0]) in {"አ", "እ"} and fidel_key(p_word[0]) in {"አ", "እ"} and s_word[1:] == p_word[1:]:
+    if _is_echo_word(s_word, p_word):
         return False, s_ch, p_ch, "echo_word"
 
     return True, s_ch, p_ch, "ok"
@@ -567,41 +594,41 @@ def _format_be_prefix(word: str) -> str:
 
 def _extract_setup_word_from_be(text: str, known_names: set[str]) -> str:
     """
-    Parse `በ<word>` or `በ <word>` cleanly, even for names starting with `በ` (e.g. `በበክሪ` -> `በክሪ`,
-    while standalone `በክሪ` stays `በክሪ`).
+    Parse `በ<word>` or `በ <word>` cleanly, stripping stray Latin/digit typos (`bእበግ` -> `እበግ`)
+    and invite words (`እንጫወት`, `እስኪ`, `ጠይቀኝ`).
     """
-    raw = re.sub(r"[?!.,፣።!]+", "", (text or "").strip()).strip()
-    # Strip trailing "እንካ ሰላምታ" if combined
-    raw = re.sub(r"\s*(እንካ|ኢንካ)\s*ሰላም[ታት]\s*$", "", raw).strip()
-    if not raw:
+    raw = re.sub(r"[?!.,፣።!0-9]+", " ", (text or "").strip())
+    raw = re.sub(r"^[a-zA-Z]+(?=\s*[\u1200-\u135A])", "", raw)
+    raw = re.sub(r"([\u1200-\u135A])[a-zA-Z]+", r"\1", raw).strip()
+    raw = _ENKA_PHRASE_RE.sub(" ", raw).strip()
+    toks = [w for w in raw.split() if w and w.lower() not in _INVITE_WORDS]
+    if not toks:
+        return ""
+    raw = " ".join(toks).strip()
+    if raw.lower() in _INVITE_WORDS:
         return ""
     if raw in known_names:
         return raw
     m_space = re.match(r"^በ\s+(.+)$", raw)
     if m_space:
         cand = last_geez_word(m_space.group(1))
-        return cand
+        return "" if cand in _INVITE_WORDS else cand
     if raw.startswith("በ") and len(raw) >= 3:
         cand = last_geez_word(raw[1:])
-        return cand
-    return last_geez_word(raw)
+        return "" if cand in _INVITE_WORDS else cand
+    cand = last_geez_word(raw)
+    return "" if cand in _INVITE_WORDS else cand
 
 
 def is_enka_trigger(text: str) -> bool:
-    low = (text or "").strip().lower()
-    if any(
-        p in low
-        for p in (
-            "እንካ ሰላምታ", "ኢንካ ሰላምታ", "እንካ ሰላምት", "ኢንካ ሰላምት",
-            "እንካሰላምታ", "ኢንካሰላምታ", "እንካ በለኝ", "ግጥም ጨዋታ",
-            "enka selamta", "inka selamta", "enka selamita", "inka selamita",
-        )
-    ):
+    s = (text or "").strip()
+    low = s.lower()
+    if _ENKA_PHRASE_RE.search(s) or any(p in low for p in ("እንካ በለኝ", "ግጥም ጨዋታ")):
         return True
     cleaned = re.sub(r"[?!.,፣።]+", "", low).strip()
     return (
         cleaned in {"በምንታ", "በምንት", "bemnta", "bemint"}
-        or bool(re.search(r"በም+ን[ታት][\s?!.,።]*$", (text or "").strip()))
+        or bool(re.search(r"በም+ን[ታት][\s?!.,።]*$", s))
         or bool(re.fullmatch(r"bem+nt[ai]?", cleaned))
     )
 
@@ -635,7 +662,7 @@ def start_enka_bot_leads(db: Database, scope_key: str, user_id: int) -> str:
         {"stage": "bot_leads_await_bemnta", "setup": "", "gender": "O", "kind": "object"},
         ttl_sec=300,
     )
-    return "እንካ ሰላምታ! 😄\n(መልስ: `በምንታ`)"
+    return "እንካ ሰላምታ! 😄 (መልስ: በምንታ)"
 
 
 def start_enka_user_leads(db: Database, scope_key: str, user_id: int, direct_setup: str = "") -> str:
@@ -658,7 +685,7 @@ def start_enka_user_leads(db: Database, scope_key: str, user_id: int, direct_set
         {"stage": "user_leads_await_setup", "setup": "", "gender": "O", "kind": "user"},
         ttl_sec=300,
     )
-    return "በምንታ? 😏\n(በ<ስም ወይም ቃል> በለኝ — እኔ እንድጀምር ደግሞ `አንተ ጀምር` በል!)"
+    return "በምንታ? 😏 (ለምሳሌ: በጎጆ / በቢላል — እኔ እንድጀምር: ጠይቀኝ)"
 
 
 async def _pick_and_ask_setup(db: Database, scope_key: str, user_id: int) -> str:
@@ -840,17 +867,17 @@ async def handle_enka_turn_with_meta(
         clear_active_game(db, scope_key)
         return ("እሺ የእንካ ሰላምታ ጨዋታውን አቁመናል — ሌላ ጊዜ እንደገና እንጫወት! 😄", "")
 
-    # Allow instant bot-leads start when someone says "እንካ ሰላምታ ጀምር" / "እንካ በለኝ"
-    if any(p in low for p in ("እንካ ሰላምታ ጀምር", "እንካ በለኝ", "ግጥም ጨዋታ", "አንተ ጀምር")) and (active is None or active["payload"].get("stage") == "user_leads_await_setup"):
+    # Allow instant bot-leads start when someone says "እስኪ እናካሰላምታ ጠይቀኝ" / "እንካ ሰላምታ ጀምር" / "እንካ በለኝ"
+    if (
+        (_BOT_LEADS_RE.search(t) and (_ENKA_PHRASE_RE.search(t) or active is None or active["payload"].get("stage") == "user_leads_await_setup"))
+        or any(p in low for p in ("እንካ በለኝ", "ግጥም ጨዋታ"))
+    ) and (active is None or active["payload"].get("stage") == "user_leads_await_setup" or _ENKA_PHRASE_RE.search(t)):
         return (start_enka_bot_leads(db, scope_key, user_id), "")
 
-    # Fresh direct trigger with NO active game
-    if not active:
-        if any(
-            p in low
-            for p in ("እንካ ሰላምታ", "ኢንካ ሰላምታ", "እንካ ሰላምት", "ኢንካ ሰላምት", "እንካሰላምታ", "ኢንካሰላምታ", "enka selamta", "inka selamta")
-        ):
-            after = re.sub(r"^.*?(እንካ|ኢንካ|enka|inka)\s*ሰላም[ታትa-z]*", "", t, flags=re.IGNORECASE).strip()
+    # Fresh direct trigger (also resets cleanly if user sends `እንካ ሰላምታ ...` again!)
+    if not active or (_ENKA_PHRASE_RE.search(t) and not _is_bemnta(t)):
+        if _ENKA_PHRASE_RE.search(t):
+            after = _ENKA_PHRASE_RE.sub(" ", t).strip()
             if after and _GEEZ_CHAR_RE.search(after):
                 known = set(CURATED_MEMBERS.keys()) | set(CLASSIC_OBJECTS)
                 sw = _extract_setup_word_from_be(after, known)
@@ -948,22 +975,22 @@ async def handle_enka_turn_with_meta(
             award_game_points(db, user_id, display_name, "enka", 15)
             hype = f"{random.choice(['ሁሁይ!', 'ሁሁይ!', 'ሁሁይ!', 'ሁሁይ አረ ጨዌ!'])} 🔥" if is_group else "ጎበዝ! 🔥"
             return (
-                f"{hype} ቤቱን ቁልፍ አድርገህ መታኸው ({s_ch} ↔ {u_ch})! 🏆 +15 ነጥብ!"
+                f"{hype} ({s_ch} ↔ {u_ch}) +15 ነጥብ!"
                 + counter_block
-                + "\n\nበል አሁን የእኔ ተራ — እንካ ሰላምታ! (መልስ: በምንታ)",
+                + "\n\nእንካ ሰላምታ! (መልስ: በምንታ)",
                 voice_poem,
             )
         if reason == "echo_word":
             return (
-                f"😂 ኧረ ባክህ {setup} ራሱን መጨረሻ ላይ መድገም ቤት መምታት አይደለም! በ {s_ch} የሚያልቅ ሌላ ቃል ነበር!"
+                f"😂 {setup} ራሱን መድገም ቤት መምታት አይደለም! በ{s_ch} የሚያልቅ ሌላ ቃል ጣል!"
                 + counter_block
-                + "\n\nደግመን እንሞክር — በምንታ ወይም እንካ ሰላምታ በል!",
+                + "\n\nበምንታ ወይም እንካ ሰላምታ በል!",
                 voice_poem,
             )
         return (
-            f"😂 ኧረ ቤቱን ሳትከው! {setup} በ {s_ch} ያልቃል፣ አንተ ግን በ {u_ch or '?'} ጨረስከው!"
+            f"😂 {setup} በ{s_ch} ያልቃል፣ አንተ በ{u_ch or '?'} ጨረስክ!"
             + counter_block
-            + "\n\nደግመን እንሞክር — በምንታ ወይም እንካ ሰላምታ በል!",
+            + "\n\nበምንታ ወይም እንካ ሰላምታ በል!",
             voice_poem,
         )
 
